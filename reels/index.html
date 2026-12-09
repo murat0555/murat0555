@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>Şahin Bilişim Reels</title>
+<style>
+  @font-face {
+    font-family: "Display";
+    src: url("/fonts/NotoSansDisplay-Bold.ttf") format("truetype");
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: "Body";
+    src: url("/fonts/NotoSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: "Body";
+    src: url("/fonts/NotoSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+  }
+
+  :root {
+    --red: #e11d2e;
+    --red-glow: #ff2a3d;
+    --bg: #050505;
+    --white: #f7f7f7;
+    --muted: rgba(247, 247, 247, 0.82);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: "Body", "Noto Sans", sans-serif;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #000;
+    overflow: hidden;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .scene.active { opacity: 1; }
+
+  .bg {
+    position: absolute;
+    left: -4%;
+    right: -4%;
+    top: -2%;
+    height: 62%;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    transform: scale(1.06);
+    filter: brightness(0.88) contrast(1.06) saturate(1.05);
+    will-change: transform, filter;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg,
+        rgba(5,5,5,0.78) 0%,
+        rgba(5,5,5,0.35) 10%,
+        rgba(0,0,0,0.08) 22%,
+        rgba(0,0,0,0.05) 40%,
+        rgba(5,5,5,0.78) 56%,
+        rgba(5,5,5,0.96) 70%,
+        #050505 100%),
+      radial-gradient(ellipse at 50% 30%, transparent 28%, rgba(0,0,0,0.5) 100%);
+    z-index: 2;
+  }
+
+  .circuit {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    opacity: 0.35;
+    background:
+      linear-gradient(90deg, transparent 0%, rgba(225,29,46,0.15) 50%, transparent 100%),
+      repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(225,29,46,0.08) 39px),
+      repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(225,29,46,0.06) 39px);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 40%, transparent 60%, #000 100%);
+  }
+
+  .content {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    bottom: 220px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .eyebrow {
+    font-family: "Body", sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--red-glow);
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .title {
+    font-family: "Display", "Noto Sans Display", sans-serif;
+    font-weight: 700;
+    font-size: 78px;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    opacity: 0;
+    transform: translateY(28px);
+    text-shadow: 0 8px 30px rgba(0,0,0,0.65);
+  }
+
+  .subtitle {
+    font-size: 36px;
+    line-height: 1.25;
+    color: var(--muted);
+    max-width: 900px;
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    padding: 14px 22px;
+    border: 1px solid rgba(225,29,46,0.55);
+    background: rgba(225,29,46,0.14);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .pill::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 16px var(--red-glow);
+  }
+
+  .brand-lockup {
+    position: absolute;
+    top: 88px;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  .brand-name {
+    font-family: "Display", sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+  }
+
+  .brand-tag {
+    font-size: 22px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.72);
+  }
+
+  .accent-line {
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    margin-top: 6px;
+  }
+
+  /* Intro special layout */
+  #scene-intro .content {
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-46%);
+    align-items: center;
+    text-align: center;
+  }
+
+  #scene-intro .title {
+    font-size: 92px;
+    max-width: 920px;
+  }
+
+  #scene-intro .subtitle {
+    font-size: 38px;
+  }
+
+  #scene-intro .bg {
+    background:
+      radial-gradient(ellipse at 50% 35%, rgba(225,29,46,0.28), transparent 55%),
+      radial-gradient(ellipse at 50% 80%, rgba(225,29,46,0.12), transparent 50%),
+      #050505;
+    filter: none;
+  }
+
+  #scene-cta .content {
+    bottom: auto;
+    top: 42%;
+    transform: translateY(-40%);
+    align-items: center;
+    text-align: center;
+  }
+
+  #scene-cta .title {
+    font-size: 84px;
+  }
+
+  .cta-box {
+    margin-top: 18px;
+    padding: 28px 36px;
+    border: 1px solid rgba(225,29,46,0.65);
+    background: linear-gradient(180deg, rgba(225,29,46,0.22), rgba(0,0,0,0.35));
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  .cta-phone {
+    font-family: "Display", sans-serif;
+    font-size: 64px;
+    letter-spacing: 0.04em;
+    color: #fff;
+  }
+
+  .cta-meta {
+    margin-top: 18px;
+    font-size: 28px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .progress {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    bottom: 72px;
+    height: 4px;
+    background: rgba(255,255,255,0.14);
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .progress > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9b0f1c, var(--red-glow));
+  }
+
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .anim-in .eyebrow,
+  .anim-in .title,
+  .anim-in .subtitle,
+  .anim-in .pill,
+  .anim-in .brand-lockup,
+  .anim-in .cta-box {
+    animation: riseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .anim-in .title { animation-delay: 0.12s; }
+  .anim-in .subtitle { animation-delay: 0.24s; }
+  .anim-in .pill { animation-delay: 0.36s; }
+  .anim-in .brand-lockup { animation-delay: 0.05s; }
+  .anim-in .cta-box { animation-delay: 0.3s; }
+
+  .anim-out .eyebrow,
+  .anim-out .title,
+  .anim-out .subtitle,
+  .anim-out .pill,
+  .anim-out .brand-lockup,
+  .anim-out .cta-box {
+    animation: fadeDown 0.35s ease-in forwards;
+  }
+
+  .kenburns-in { animation: kenIn 3.4s ease-out forwards; }
+  .kenburns-out { animation: kenOut 3.4s ease-out forwards; }
+
+  @keyframes riseIn {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fadeDown {
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+  @keyframes kenIn {
+    from { transform: scale(1.16) translate3d(0, 18px, 0); }
+    to { transform: scale(1.05) translate3d(0, 0, 0); }
+  }
+  @keyframes kenOut {
+    from { transform: scale(1.05) translate3d(0, 0, 0); }
+    to { transform: scale(1.14) translate3d(0, -16px, 0); }
+  }
+
+  .scene-fade {
+    transition: opacity 0.38s ease;
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div class="flash" id="flash"></div>
+    <div class="progress"><span id="bar"></span></div>
+
+    <!-- INTRO -->
+    <section class="scene scene-fade" id="scene-intro">
+      <div class="bg"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup" id="intro-brand">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="brand-tag">Güvenli Hayat Teknolojileri</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">TEK ADRES</div>
+        <h1 class="title">Evin, işin ve ailen için tam güvenlik.</h1>
+        <p class="subtitle">Kameradan akıllı alarma, geçiş kontrolünden yangın algılamaya — hepsi bir arada.</p>
+      </div>
+    </section>
+
+    <!-- CAMERA -->
+    <section class="scene scene-fade" id="scene-camera">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-ce98-73dd-add4-b673c04e9d3b.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">01 · İZLEME</div>
+        <h1 class="title">Güvenlik Kamera Sistemleri</h1>
+        <p class="subtitle">7/24 kesintisiz izleme. Full HD ve 4K netlik. Cep telefonundan canlı takip.</p>
+        <div class="pill">Renkli gece görüşü + hareket algılama</div>
+      </div>
+    </section>
+
+    <!-- ALARM -->
+    <section class="scene scene-fade" id="scene-alarm">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-ceaa-7944-8dcb-ddb1c4845b88.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">02 · ALARM</div>
+        <h1 class="title">Ajax Akıllı Alarm</h1>
+        <p class="subtitle">Duvar kırmadan, kablo çekmeden üst düzey koruma.</p>
+        <div class="pill">Pet dostu sensör · sabote edilemez sinyal</div>
+      </div>
+    </section>
+
+    <!-- SMART HOME -->
+    <section class="scene scene-fade" id="scene-home">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-ceef-72b5-be13-6b6ae7885f63.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">03 · KONFOR</div>
+        <h1 class="title">Akıllı Ev Sistemleri</h1>
+        <p class="subtitle">Konfor, güvenlik ve tasarruf — tek dokunuşta.</p>
+        <div class="pill">Aydınlatma · perde · klima · kilit</div>
+      </div>
+    </section>
+
+    <!-- ACCESS -->
+    <section class="scene scene-fade" id="scene-access">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-cedf-7f4f-9964-307f06e6d0f0.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">04 · GEÇİŞ</div>
+        <h1 class="title">Geçiş Kontrol Sistemleri</h1>
+        <p class="subtitle">Yüz tanıma, kartlı geçiş ve personel takibi tek merkezde.</p>
+        <div class="pill">Turnike · kapı · PDKS yazılımı</div>
+      </div>
+    </section>
+
+    <!-- LPR -->
+    <section class="scene scene-fade" id="scene-lpr">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-cebd-72a0-b2f6-ad238c9427f7.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">05 · OTOPARK</div>
+        <h1 class="title">Plaka Tanıma Sistemleri</h1>
+        <p class="subtitle">Hızlı geçiş, tam güvenlik ve akıllı otopark kontrolü.</p>
+        <div class="pill">Abone · misafir · kara liste yönetimi</div>
+      </div>
+    </section>
+
+    <!-- FIRE -->
+    <section class="scene scene-fade" id="scene-fire">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-cf00-78f0-8bc9-6aaa75cf97c5.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">06 · YANGIN</div>
+        <h1 class="title">Yangın Algılama Sistemleri</h1>
+        <p class="subtitle">Erken uyarı ile can ve mal güvenliğiniz koruma altında.</p>
+        <div class="pill">Duman · ısı · gaz · otomasyon</div>
+      </div>
+    </section>
+
+    <!-- PBX -->
+    <section class="scene scene-fade" id="scene-pbx">
+      <div class="bg ken" style="background-image:url('assets_cropped/01a25cac-cf12-7572-b165-5998f28c36dc.jpg')"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">07 · İLETİŞİM</div>
+        <h1 class="title">Telefon Santral Sistemleri</h1>
+        <p class="subtitle">Kesintisiz kurumsal iletişim ve akıllı çağrı yönetimi.</p>
+        <div class="pill">IP · bulut · IVR · CRM entegrasyonu</div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="scene scene-fade" id="scene-cta">
+      <div class="bg" style="background:
+        radial-gradient(ellipse at 50% 30%, rgba(225,29,46,0.34), transparent 50%),
+        linear-gradient(180deg, #0a0a0a, #120406 60%, #000);
+        filter:none;"></div>
+      <div class="circuit"></div>
+      <div class="vignette"></div>
+      <div class="brand-lockup">
+        <div class="brand-name">ŞAHİN BİLİŞİM</div>
+        <div class="brand-tag">Güvenli Hayat Teknolojileri</div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">ÜCRETSİZ KEŞİF</div>
+        <h1 class="title">Hemen keşif planlayalım.</h1>
+        <div class="cta-box">
+          <div class="cta-phone">0542 400 95 25</div>
+          <div class="cta-meta">
+            Gebze • Darıca • Kocaeli • İstanbul<br />
+            www.sahinbilisim.net
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+(() => {
+  const scenes = [
+    { id: "scene-intro",  duration: 3200 },
+    { id: "scene-camera", duration: 3000 },
+    { id: "scene-alarm",  duration: 3000 },
+    { id: "scene-home",   duration: 2800 },
+    { id: "scene-access", duration: 2800 },
+    { id: "scene-lpr",    duration: 2800 },
+    { id: "scene-fire",   duration: 2800 },
+    { id: "scene-pbx",    duration: 2800 },
+    { id: "scene-cta",    duration: 4200 },
+  ];
+
+  const total = scenes.reduce((s, x) => s + x.duration, 0);
+  const bar = document.getElementById("bar");
+  const flash = document.getElementById("flash");
+  let index = -1;
+  let current = null;
+  let sceneLocalStart = 0;
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function setTextProgress(el, localMs) {
+    const nodes = [
+      ...el.querySelectorAll(".brand-lockup, .eyebrow, .title, .subtitle, .pill, .cta-box"),
+    ];
+    nodes.forEach((node, i) => {
+      const delay = 80 + i * 110;
+      const p = Math.max(0, Math.min(1, (localMs - delay) / 520));
+      const e = easeOutCubic(p);
+      node.style.opacity = String(e);
+      node.style.transform = `translateY(${(1 - e) * 26}px)`;
+    });
+  }
+
+  function setKen(el, localMs, duration, even) {
+    const ken = el.querySelector(".ken");
+    if (!ken) return;
+    const p = Math.max(0, Math.min(1, localMs / duration));
+    if (even) {
+      const s = 1.16 - p * 0.11;
+      const y = 18 - p * 18;
+      ken.style.transform = `scale(${s}) translate3d(0, ${y}px, 0)`;
+    } else {
+      const s = 1.05 + p * 0.09;
+      const y = 0 - p * 16;
+      ken.style.transform = `scale(${s}) translate3d(0, ${y}px, 0)`;
+    }
+  }
+
+  function show(i, localMs, duration) {
+    if (i !== index) {
+      if (current) {
+        current.classList.remove("active");
+      }
+      const next = document.getElementById(scenes[i].id);
+      next.classList.add("active");
+      current = next;
+      index = i;
+      sceneLocalStart = 0;
+      flash.style.opacity = localMs < 80 ? "0.16" : "0";
+    }
+
+    flash.style.opacity = localMs < 90 ? String(0.16 * (1 - localMs / 90)) : "0";
+    setTextProgress(current, localMs);
+    setKen(current, localMs, duration, i % 2 === 0);
+  }
+
+  function seek(t) {
+    const clamped = Math.max(0, Math.min(total, t));
+    bar.style.width = ((clamped / total) * 100).toFixed(4) + "%";
+
+    let acc = 0;
+    let i = 0;
+    for (; i < scenes.length; i++) {
+      if (clamped < acc + scenes[i].duration) break;
+      acc += scenes[i].duration;
+    }
+    if (i >= scenes.length) {
+      i = scenes.length - 1;
+      acc = total - scenes[i].duration;
+    }
+    show(i, clamped - acc, scenes[i].duration);
+  }
+
+  // Disable CSS keyframe animations; we drive state via seek()
+  document.querySelectorAll(".eyebrow, .title, .subtitle, .pill, .brand-lockup, .cta-box").forEach((n) => {
+    n.style.opacity = "0";
+  });
+
+  const imgs = [...document.querySelectorAll(".bg")].map((el) => {
+    const url = getComputedStyle(el).backgroundImage;
+    const m = url && url.match(/url\(["']?(.*?)["']?\)/);
+    if (!m || !m[1]) return Promise.resolve();
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = im.onerror = () => res();
+      im.src = m[1];
+    });
+  });
+
+  Promise.all(imgs).then(() => {
+    seek(0);
+    document.documentElement.setAttribute("data-ready", "1");
+    // Preview mode when not capturing
+    if (!window.__CAPTURE__) {
+      const t0 = performance.now();
+      const tick = (now) => {
+        seek(now - t0);
+        if (now - t0 <= total + 400) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  });
+
+  window.__REELS_DURATION_MS = total;
+  window.__seek = seek;
+})();
+</script>
+</body>
+</html>
