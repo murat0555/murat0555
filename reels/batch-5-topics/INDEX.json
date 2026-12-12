@@ -1,0 +1,32 @@
+[
+  {
+    "n": 1,
+    "id": "01-alarm-sistemleri",
+    "title": "Alarm Sistemleri",
+    "file": "sahin-reels-01-alarm-sistemleri.mp4"
+  },
+  {
+    "n": 2,
+    "id": "02-kamera-guvenlik",
+    "title": "Kamera Güvenlik Sistemleri",
+    "file": "sahin-reels-02-kamera-guvenlik.mp4"
+  },
+  {
+    "n": 3,
+    "id": "03-plaka-tanima",
+    "title": "Plaka Tanıma Sistemleri",
+    "file": "sahin-reels-03-plaka-tanima.mp4"
+  },
+  {
+    "n": 4,
+    "id": "04-gecis-kontrol",
+    "title": "Geçiş Kontrol Sistemleri",
+    "file": "sahin-reels-04-gecis-kontrol.mp4"
+  },
+  {
+    "n": 5,
+    "id": "05-network-fiber",
+    "title": "Network & Fiber Optik",
+    "file": "sahin-reels-05-network-fiber.mp4"
+  }
+]

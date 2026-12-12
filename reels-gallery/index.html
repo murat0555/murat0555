@@ -13,7 +13,7 @@
     color:var(--text); padding:18px 14px 56px;
   }
   header { max-width:720px; margin:0 auto 16px; }
-  h1 { font-size:1.4rem; margin:0 0 8px; }
+  h1 { font-size:1.35rem; margin:0 0 8px; }
   .sub { color:var(--muted); margin:0 0 12px; line-height:1.45; }
   .tip {
     background:rgba(46,196,182,.12); border:1px solid rgba(46,196,182,.35);
@@ -36,8 +36,8 @@
 </head>
 <body>
   <header>
-    <h1>Şahin Bilişim — 13 Reels</h1>
-    <p class="sub">Yeşil butona basarak telefonuna indir.</p>
+    <h1>Şahin Bilişim — 5 Yeni Reels</h1>
+    <p class="sub">Her konu ayrı görsel + tasarım. Yeşil butonla telefona indir.</p>
     <div class="tip">
       <strong>Android:</strong> Telefona İndir → İndirilenler.<br/>
       <strong>iPhone:</strong> Telefona İndir → paylaş → <strong>Videoyu Kaydet</strong>.
@@ -45,21 +45,13 @@
   </header>
   <main class="grid" id="list"></main>
 <script>
-const BASE = "https://cdn.jsdelivr.net/gh/murat0555/murat0555@cursor/sahin-bilisim-reels-8f59/reels/batch-13";
+const BASE = "https://cdn.jsdelivr.net/gh/murat0555/murat0555@cursor/sahin-bilisim-reels-8f59/reels/batch-5-topics";
 const VIDEOS = [
-  ["01","Güvenli Hayat","sahin-reels-01-guvenli-hayat.mp4"],
-  ["02","Kamera Sistemleri","sahin-reels-02-kamera-sistemleri.mp4"],
-  ["03","Alarm Sistemleri","sahin-reels-03-alarm-sistemleri.mp4"],
+  ["01","Alarm Sistemleri","sahin-reels-01-alarm-sistemleri.mp4"],
+  ["02","Kamera Güvenlik","sahin-reels-02-kamera-guvenlik.mp4"],
+  ["03","Plaka Tanıma","sahin-reels-03-plaka-tanima.mp4"],
   ["04","Geçiş Kontrol","sahin-reels-04-gecis-kontrol.mp4"],
-  ["05","Ev Güvenliği","sahin-reels-05-ev-guvenligi.mp4"],
-  ["06","İşyeri Güvenliği","sahin-reels-06-isyeri-guvenligi.mp4"],
-  ["07","Akıllı Güvenlik","sahin-reels-07-akilli-guvenlik.mp4"],
-  ["08","7/24 İzleme","sahin-reels-08-7-24-izleme.mp4"],
-  ["09","Darıca / Kocaeli","sahin-reels-09-darica-kocaeli.mp4"],
-  ["10","Site & Apartman","sahin-reels-10-site-apartman.mp4"],
-  ["11","Anlık Uyarı","sahin-reels-11-anlik-uyari.mp4"],
-  ["12","Neden Şahin Bilişim","sahin-reels-12-neden-sahin.mp4"],
-  ["13","Teklif Alın","sahin-reels-13-teklif-alin.mp4"],
+  ["05","Network & Fiber","sahin-reels-05-network-fiber.mp4"],
 ];
 document.getElementById("list").innerHTML = VIDEOS.map(([n,title,file]) => {
   const url = `${BASE}/${file}`;
