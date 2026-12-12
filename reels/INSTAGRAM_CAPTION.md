@@ -18,14 +18,13 @@ sahinbilisim.net
 
 ## Sahne akışı
 
-1. Marka açılışı — Şahin Bilişim  
+1. Resmi logo açılışı — Şahin Bilişim  
 2. Vaat — Eviniz. İşyeriniz. Her an güvende.  
 3. Kamera Sistemleri  
 4. Alarm & Geçiş Kontrol  
 5. Akıllı Güvenlik  
-6. İletişim CTA — Darıca · telefon · web · DM  
+6. Logo kapanış + iletişim CTA  
 
 ## Not
 
-Videoda hafif ambient ses var. Instagram’da trend müzik eklemek istersen sesi kıs veya kapatıp Reels müzik kütüphanesinden seç.  
-Logo dosyan varsa son kareye ekleyebiliriz.  
+Videoda hafif ambient ses var. Instagram’da trend müzik eklemek istersen sesi kıs veya kapatıp Reels müzik kütüphanesinden seç.
