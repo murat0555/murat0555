@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
 <title>Şahin Bilişim Reels — Telefona İndir</title>
 <style>
   :root { --bg:#070b14; --card:#101826; --text:#f3f6fa; --muted:#9aa8b8; --teal:#2ec4b6; }
@@ -38,14 +37,15 @@
 <body>
   <header>
     <h1>Şahin Bilişim — 13 Reels</h1>
-    <p class="sub">Aşağıdan izle, yeşil butona basarak telefonuna kaydet.</p>
+    <p class="sub">Yeşil butona basarak telefonuna indir.</p>
     <div class="tip">
-      <strong>Android:</strong> “Telefona İndir” → İndirilenler.<br/>
-      <strong>iPhone:</strong> “Telefona İndir” → video açılsın → paylaş → <strong>Videoyu Kaydet</strong>.
+      <strong>Android:</strong> Telefona İndir → İndirilenler.<br/>
+      <strong>iPhone:</strong> Telefona İndir → paylaş → <strong>Videoyu Kaydet</strong>.
     </div>
   </header>
   <main class="grid" id="list"></main>
 <script>
+const BASE = "https://cdn.jsdelivr.net/gh/murat0555/murat0555@cursor/sahin-bilisim-reels-8f59/reels/batch-13";
 const VIDEOS = [
   ["01","Güvenli Hayat","sahin-reels-01-guvenli-hayat.mp4"],
   ["02","Kamera Sistemleri","sahin-reels-02-kamera-sistemleri.mp4"],
@@ -62,10 +62,10 @@ const VIDEOS = [
   ["13","Teklif Alın","sahin-reels-13-teklif-alin.mp4"],
 ];
 document.getElementById("list").innerHTML = VIDEOS.map(([n,title,file]) => {
-  const url = `./videos/${file}`;
+  const url = `${BASE}/${file}`;
   return `<article class="card">
     <div class="meta"><span class="num">${n}</span><h2>${title}</h2></div>
-    <video controls playsinline preload="metadata" src="${url}"></video>
+    <video controls playsinline preload="none" src="${url}"></video>
     <div class="actions">
       <a class="btn" href="${url}" download="${file}">Telefona İndir</a>
       <a class="btn open" href="${url}" target="_blank" rel="noopener">Videoyu Tam Aç</a>
