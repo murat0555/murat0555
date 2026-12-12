@@ -1,30 +1,33 @@
-# Şahin Bilişim — Instagram Reels
+# Şahin Bilişim — Instagram Reels Caption
 
 **Dosya:** `sahin-bilisim-guvenli-hayat-reels-30s.mp4`  
 **Süre:** 30 sn · **Boyut:** 1080×1920 (9:16)
 
-## Önerilen caption
+## Kopyala-yapıştır caption
+
+Evin uyurken de güvende mi? 🏠🔒
 
 ŞAHİN BİLİŞİM — Güvenli Hayat Teknolojileri
 
-Eviniz ve işyeriniz için kamera, alarm ve akıllı güvenlik çözümleri.
-Darıca / Kocaeli
+Kamera sistemleri, alarm ve akıllı güvenlik çözümleriyle
+evinizi ve işyerinizi 7/24 koruyoruz.
 
-DM’den teklif alın 📩
-0542 400 95 25
-sahinbilisim.net
+📍 Darıca / Kocaeli
+📞 0542 400 95 25
+🌐 sahinbilisim.net
 
-#ŞahinBilişim #GüvenliHayat #KameraSistemleri #AlarmSistemleri #Darıca #Kocaeli #GüvenlikSistemleri
+Sizce güvenlik için en kritik şey ne?
+Kamera mı, alarm mı, yoksa ikisi birden mi?
+Yorumlara yazın 👇
 
-## Sahne akışı
+Teklif için DM atın — aynı gün dönüş yapıyoruz 📩
 
-1. Resmi logo açılışı — Şahin Bilişim  
-2. Vaat — Eviniz. İşyeriniz. Her an güvende.  
-3. Kamera Sistemleri  
-4. Alarm & Geçiş Kontrol  
-5. Akıllı Güvenlik  
-6. Logo kapanış + iletişim CTA  
+#ŞahinBilişim #GüvenliHayatTeknolojileri #KameraSistemleri #AlarmSistemleri #GüvenlikSistemleri #AkıllıGüvenlik #CCTV #EvGüvenliği #İşyeriGüvenliği #Darıca #Kocaeli #Gebze #İzmit #Marmara #GüvenlikKamerası #TeklifAl #DM
 
-## Not
+## Kısa alternatif (Story / hızlı paylaşım)
 
-Videoda hafif ambient ses var. Instagram’da trend müzik eklemek istersen sesi kıs veya kapatıp Reels müzik kütüphanesinden seç.
+Güvenlik rastgele olmaz.
+Şahin Bilişim ile evin ve işyerin güvende. 🔒
+DM’den teklif alın.
+
+#ŞahinBilişim #KameraSistemleri #Darıca #Kocaeli
