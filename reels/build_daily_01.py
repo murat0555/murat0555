@@ -97,18 +97,27 @@ def darken(im: Image.Image, amount: float = 0.4) -> Image.Image:
     return Image.alpha_composite(base.convert("RGBA"), overlay)
 
 
-def watermark(base: Image.Image, emblem: Image.Image, opacity: float = 0.44) -> Image.Image:
-    ew = int(W * 1.1)
+def watermark(base: Image.Image, emblem: Image.Image, opacity: float = 0.62) -> Image.Image:
+    """Stronger brand mark — clearly readable as Şahin Bilişim."""
+    ew = int(W * 1.18)
     eh = int(ew * emblem.height / emblem.width)
-    em = emblem.resize((ew, eh), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(0.5))
+    em = emblem.resize((ew, eh), Image.Resampling.LANCZOS)
+    # almost no blur so falcon stays sharp
+    em = em.filter(ImageFilter.GaussianBlur(0.2))
     if em.mode != "RGBA":
         em = em.convert("RGBA")
     arr = np.array(em).astype(np.float32)
     lum = arr[:, :, :3].mean(axis=2)
-    arr[:, :, 3] = np.clip((lum - 12) / 180.0, 0, 1) * 255 * opacity
+    # keep more midtones visible (was punching darks too hard)
+    alpha = np.clip((lum - 6) / 150.0, 0, 1) * 255 * opacity
+    arr[:, :, 3] = alpha
     em = Image.fromarray(arr.astype(np.uint8), "RGBA")
+    # slight contrast boost on emblem for punch
+    rgb = ImageEnhance.Contrast(em.convert("RGB")).enhance(1.15)
+    em2 = rgb.convert("RGBA")
+    em2.putalpha(em.split()[-1])
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    layer.paste(em, ((W - ew) // 2, int(H * 0.34 - eh / 2)), em)
+    layer.paste(em2, ((W - ew) // 2, int(H * 0.32 - eh / 2)), em2)
     return Image.alpha_composite(base, layer)
 
 
