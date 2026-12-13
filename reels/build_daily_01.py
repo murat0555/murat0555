@@ -71,7 +71,8 @@ SCENES = [
         "layout": "end",
         "motion": "in",
         "zend": 1.07,
-        "dur": 6.6,
+        # Keep assembled video ~30s after xfade: sum(durs)-0.5*4 ≈ 30
+        "dur": 11.6,
     },
 ]
 
@@ -97,51 +98,61 @@ def darken(im: Image.Image, amount: float = 0.4) -> Image.Image:
     return Image.alpha_composite(base.convert("RGBA"), overlay)
 
 
-def watermark(base: Image.Image, emblem: Image.Image, opacity: float = 0.72) -> Image.Image:
-    """Clear Şahin Bilişim lockup — solid alpha, always brand-visible."""
-    lockup_path = BRAND / "ORIGINAL_lockup_exact.png"
-    src = Image.open(lockup_path).convert("RGB") if lockup_path.exists() else emblem.convert("RGB")
-    # Prefer square-ish falcon crop from emblem for center watermark + text below
+def soft_corner_mark(base: Image.Image, emblem: Image.Image) -> Image.Image:
+    """Tiny faint corner mark — does NOT cover scene visuals."""
     em = emblem.convert("RGB")
-    em = ImageEnhance.Brightness(em).enhance(1.45)
-    em = ImageEnhance.Contrast(em).enhance(1.35)
     arr = np.array(em).astype(np.float32)
     lum = arr.mean(axis=2)
-    # Binary-ish mask: anything not near-black stays; fixed high opacity
-    mask = (lum > 18).astype(np.float32)
-    # Soft edge
-    from PIL import ImageFilter as _IF
-
-    mask_im = Image.fromarray((mask * 255).astype(np.uint8), "L").filter(_IF.GaussianBlur(1.2))
-    mask = np.array(mask_im).astype(np.float32) / 255.0
-    alpha = (mask * 255 * opacity).astype(np.uint8)
-    rgba = np.dstack([np.clip(arr, 0, 255), alpha]).astype(np.uint8)
+    mask = (lum > 20).astype(np.float32)
+    mask_im = Image.fromarray((mask * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(1.0))
+    alpha = (np.array(mask_im).astype(np.float32) / 255.0 * 255 * 0.28).astype(np.uint8)
+    rgba = np.dstack([arr, alpha]).astype(np.uint8)
     em2 = Image.fromarray(rgba, "RGBA")
-
-    ew = int(W * 0.88)
+    ew = 160
     eh = int(ew * em2.height / em2.width)
     em2 = em2.resize((ew, eh), Image.Resampling.LANCZOS)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # top-right safe zone (below IG UI)
+    layer.paste(em2, (W - ew - 36, 170), em2)
+    return Image.alpha_composite(base, layer)
+
+
+def end_logo_full(base: Image.Image) -> Image.Image:
+    """Final frame only: full original lockup, fully opaque and clear."""
+    lockup_path = BRAND / "ORIGINAL_lockup_exact.png"
+    if lockup_path.exists():
+        logo = Image.open(lockup_path).convert("RGBA")
+    else:
+        logo = Image.open(BRAND / "emblem_original_circle.png").convert("RGBA")
+
+    # Punch pure black bg to transparent so logo sits clean on dark veil
+    arr = np.array(logo).astype(np.float32)
+    rgb = arr[:, :, :3]
+    lum = rgb.mean(axis=2)
+    if arr.shape[2] == 3:
+        alpha = np.ones_like(lum) * 255
+    else:
+        alpha = arr[:, :, 3]
+    # black background -> transparent
+    alpha = np.where(lum < 12, 0, np.maximum(alpha, 240))
+    logo = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+
+    # Fully clear lockup — sized to leave room for contact below
+    lw = int(W * 0.58)
+    lh = int(lw * logo.height / logo.width)
+    logo = logo.resize((lw, lh), Image.Resampling.LANCZOS)
 
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ey = int(H * 0.36 - eh / 2)
-    layer.paste(em2, ((W - ew) // 2, ey), em2)
-
-    # Brand name under emblem — high visibility
+    lx = (W - lw) // 2
+    ly = 320
     d = ImageDraw.Draw(layer, "RGBA")
-    title = "ŞAHİN BİLİŞİM"
-    font = fnt("sansb", 48)
-    bb = d.textbbox((0, 0), title, font=font)
-    tw, th = bb[2] - bb[0], bb[3] - bb[1]
-    tx, ty = (W - tw) // 2, ey + eh + 18
-    # dark plate behind text for contrast
-    pad = 14
+    pad = 24
     d.rounded_rectangle(
-        [tx - pad * 2, ty - pad, tx + tw + pad * 2, ty + th + pad],
-        radius=10,
-        fill=(6, 10, 16, 150),
+        [lx - pad, ly - pad, lx + lw + pad, ly + lh + pad],
+        radius=16,
+        fill=(4, 8, 14, 210),
     )
-    d.text((tx + 2, ty + 2), title, font=font, fill=(0, 0, 0, 200))
-    d.text((tx, ty), title, font=font, fill=(255, 255, 255, 235))
+    layer.paste(logo, (lx, ly), logo)
     return Image.alpha_composite(base, layer)
 
 
@@ -164,12 +175,11 @@ def accent(d, y, width=150):
 
 def draw_contact(base: Image.Image) -> Image.Image:
     d = ImageDraw.Draw(base, "RGBA")
-    y = 1160
+    y = 1100
     items = [
-        ("Ücretsiz keşif · 2 yıl garanti", fnt("sansb", 30), TEAL),
-        ("Darıca / Kocaeli", fnt("sansb", 34), WHITE),
-        ("0542 400 95 25", fnt("sansb", 38), WHITE),
-        ("sahinbilisim.net", fnt("sans", 30), MUTED),
+        ("Ücretsiz keşif · 2 yıl garanti", fnt("sansb", 28), TEAL),
+        ("0542 400 95 25", fnt("sansb", 36), WHITE),
+        ("sahinbilisim.net", fnt("sans", 28), MUTED),
     ]
     for text, font, fill in items:
         bb = d.textbbox((0, 0), text, font=font)
@@ -203,22 +213,27 @@ def draw_contact(base: Image.Image) -> Image.Image:
 
 def compose(scene, emblem) -> Image.Image:
     bg = darken(load_bg(scene["file"]))
-    base = watermark(bg, emblem)
-    d = ImageDraw.Draw(base, "RGBA")
     layout = scene["layout"]
     lines = scene["lines"]
 
     if layout == "end":
+        # Full dark plate for clean end card — logo fully clear
         veil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         vd = ImageDraw.Draw(veil)
-        for y in range(650, H):
-            a = int(210 * ((y - 650) / (H - 650)) ** 0.7)
-            vd.line([(0, y), (W, y)], fill=(6, 10, 18, a))
-        base = Image.alpha_composite(base, veil)
+        for y in range(0, H):
+            a = int(165 + 55 * (y / H))
+            vd.line([(0, y), (W, y)], fill=(6, 10, 18, min(220, a)))
+        base = Image.alpha_composite(bg, veil)
+        base = end_logo_full(base)
         d = ImageDraw.Draw(base, "RGBA")
-        accent(d, 800, 150)
-        draw_lines(d, lines, 840, "center")
+        # Region line just under lockup (~380 + ~0.62*485/485*1080 wait ~530 height -> ~910)
+        accent(d, 1000, 140)
+        draw_lines(d, [("Darıca · Gebze · Kocaeli", "sans", 32)], 1020, "center")
         return draw_contact(base).convert("RGB")
+
+    # Mid scenes: visuals first, only tiny corner mark
+    base = soft_corner_mark(bg, emblem)
+    d = ImageDraw.Draw(base, "RGBA")
 
     if layout == "top":
         banner = Image.new("RGBA", (W, H), (0, 0, 0, 0))
