@@ -125,17 +125,21 @@ def end_logo_full(base: Image.Image) -> Image.Image:
     else:
         logo = Image.open(BRAND / "emblem_original_circle.png").convert("RGBA")
 
-    # Punch pure black bg to transparent so logo sits clean on dark veil
-    arr = np.array(logo).astype(np.float32)
+    # Remove black/near-black background completely (no square plate)
+    arr = np.array(logo.convert("RGBA")).astype(np.float32)
     rgb = arr[:, :, :3]
     lum = rgb.mean(axis=2)
-    if arr.shape[2] == 3:
-        alpha = np.ones_like(lum) * 255
-    else:
-        alpha = arr[:, :, 3]
-    # black background -> transparent
-    alpha = np.where(lum < 12, 0, np.maximum(alpha, 240))
+    # Soft key: dark bg transparent; keep red/white logo pixels fully opaque
+    # Threshold higher so charcoal plate around lockup disappears
+    alpha = np.clip((lum - 18) / 28.0, 0, 1) * 255
+    # Force strong opacity on clearly non-black pixels
+    alpha = np.where(lum > 40, np.maximum(alpha, 245), alpha)
+    alpha = np.where(lum < 18, 0, alpha)
     logo = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+    # Crop to content bbox so no empty dark rectangle remains
+    bbox = logo.getbbox()
+    if bbox:
+        logo = logo.crop(bbox)
 
     # Fully clear lockup — sized to leave room for contact below
     lw = int(W * 0.58)
