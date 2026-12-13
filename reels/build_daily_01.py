@@ -97,27 +97,51 @@ def darken(im: Image.Image, amount: float = 0.4) -> Image.Image:
     return Image.alpha_composite(base.convert("RGBA"), overlay)
 
 
-def watermark(base: Image.Image, emblem: Image.Image, opacity: float = 0.62) -> Image.Image:
-    """Stronger brand mark — clearly readable as Şahin Bilişim."""
-    ew = int(W * 1.18)
-    eh = int(ew * emblem.height / emblem.width)
-    em = emblem.resize((ew, eh), Image.Resampling.LANCZOS)
-    # almost no blur so falcon stays sharp
-    em = em.filter(ImageFilter.GaussianBlur(0.2))
-    if em.mode != "RGBA":
-        em = em.convert("RGBA")
+def watermark(base: Image.Image, emblem: Image.Image, opacity: float = 0.72) -> Image.Image:
+    """Clear Şahin Bilişim lockup — solid alpha, always brand-visible."""
+    lockup_path = BRAND / "ORIGINAL_lockup_exact.png"
+    src = Image.open(lockup_path).convert("RGB") if lockup_path.exists() else emblem.convert("RGB")
+    # Prefer square-ish falcon crop from emblem for center watermark + text below
+    em = emblem.convert("RGB")
+    em = ImageEnhance.Brightness(em).enhance(1.45)
+    em = ImageEnhance.Contrast(em).enhance(1.35)
     arr = np.array(em).astype(np.float32)
-    lum = arr[:, :, :3].mean(axis=2)
-    # keep more midtones visible (was punching darks too hard)
-    alpha = np.clip((lum - 6) / 150.0, 0, 1) * 255 * opacity
-    arr[:, :, 3] = alpha
-    em = Image.fromarray(arr.astype(np.uint8), "RGBA")
-    # slight contrast boost on emblem for punch
-    rgb = ImageEnhance.Contrast(em.convert("RGB")).enhance(1.15)
-    em2 = rgb.convert("RGBA")
-    em2.putalpha(em.split()[-1])
+    lum = arr.mean(axis=2)
+    # Binary-ish mask: anything not near-black stays; fixed high opacity
+    mask = (lum > 18).astype(np.float32)
+    # Soft edge
+    from PIL import ImageFilter as _IF
+
+    mask_im = Image.fromarray((mask * 255).astype(np.uint8), "L").filter(_IF.GaussianBlur(1.2))
+    mask = np.array(mask_im).astype(np.float32) / 255.0
+    alpha = (mask * 255 * opacity).astype(np.uint8)
+    rgba = np.dstack([np.clip(arr, 0, 255), alpha]).astype(np.uint8)
+    em2 = Image.fromarray(rgba, "RGBA")
+
+    ew = int(W * 0.88)
+    eh = int(ew * em2.height / em2.width)
+    em2 = em2.resize((ew, eh), Image.Resampling.LANCZOS)
+
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    layer.paste(em2, ((W - ew) // 2, int(H * 0.32 - eh / 2)), em2)
+    ey = int(H * 0.36 - eh / 2)
+    layer.paste(em2, ((W - ew) // 2, ey), em2)
+
+    # Brand name under emblem — high visibility
+    d = ImageDraw.Draw(layer, "RGBA")
+    title = "ŞAHİN BİLİŞİM"
+    font = fnt("sansb", 48)
+    bb = d.textbbox((0, 0), title, font=font)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    tx, ty = (W - tw) // 2, ey + eh + 18
+    # dark plate behind text for contrast
+    pad = 14
+    d.rounded_rectangle(
+        [tx - pad * 2, ty - pad, tx + tw + pad * 2, ty + th + pad],
+        radius=10,
+        fill=(6, 10, 16, 150),
+    )
+    d.text((tx + 2, ty + 2), title, font=font, fill=(0, 0, 0, 200))
+    d.text((tx, ty), title, font=font, fill=(255, 255, 255, 235))
     return Image.alpha_composite(base, layer)
 
 
