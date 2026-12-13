@@ -1,0 +1,93 @@
+[
+  {
+    "n": 1,
+    "id": "01-guvenli-hayat",
+    "title": "Güvenli Hayat Teknolojileri",
+    "layout": "center",
+    "file": "sahin-reels-01-guvenli-hayat.mp4"
+  },
+  {
+    "n": 2,
+    "id": "02-kamera-sistemleri",
+    "title": "Kamera Sistemleri",
+    "layout": "bottom_stack",
+    "file": "sahin-reels-02-kamera-sistemleri.mp4"
+  },
+  {
+    "n": 3,
+    "id": "03-alarm-sistemleri",
+    "title": "Alarm Sistemleri",
+    "layout": "left_bar",
+    "file": "sahin-reels-03-alarm-sistemleri.mp4"
+  },
+  {
+    "n": 4,
+    "id": "04-gecis-kontrol",
+    "title": "Geçiş Kontrol",
+    "layout": "top_banner",
+    "file": "sahin-reels-04-gecis-kontrol.mp4"
+  },
+  {
+    "n": 5,
+    "id": "05-ev-guvenligi",
+    "title": "Ev Güvenliği",
+    "layout": "soft_center",
+    "file": "sahin-reels-05-ev-guvenligi.mp4"
+  },
+  {
+    "n": 6,
+    "id": "06-isyeri-guvenligi",
+    "title": "İşyeri Güvenliği",
+    "layout": "corner",
+    "file": "sahin-reels-06-isyeri-guvenligi.mp4"
+  },
+  {
+    "n": 7,
+    "id": "07-akilli-guvenlik",
+    "title": "Akıllı Güvenlik",
+    "layout": "boxed",
+    "file": "sahin-reels-07-akilli-guvenlik.mp4"
+  },
+  {
+    "n": 8,
+    "id": "08-7-24-izleme",
+    "title": "7/24 İzleme",
+    "layout": "split",
+    "file": "sahin-reels-08-7-24-izleme.mp4"
+  },
+  {
+    "n": 9,
+    "id": "09-darica-kocaeli",
+    "title": "Darıca / Kocaeli",
+    "layout": "magazine",
+    "file": "sahin-reels-09-darica-kocaeli.mp4"
+  },
+  {
+    "n": 10,
+    "id": "10-site-apartman",
+    "title": "Site & Apartman",
+    "layout": "panel_bottom",
+    "file": "sahin-reels-10-site-apartman.mp4"
+  },
+  {
+    "n": 11,
+    "id": "11-anlik-uyari",
+    "title": "Anlık Uyarı",
+    "layout": "pulse",
+    "file": "sahin-reels-11-anlik-uyari.mp4"
+  },
+  {
+    "n": 12,
+    "id": "12-neden-sahin",
+    "title": "Neden Şahin Bilişim",
+    "layout": "brand_heavy",
+    "file": "sahin-reels-12-neden-sahin.mp4"
+  },
+  {
+    "n": 13,
+    "id": "13-teklif-alin",
+    "title": "Teklif Alın",
+    "layout": "cta",
+    "file": "sahin-reels-13-teklif-alin.mp4"
+  }
+]
