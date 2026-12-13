@@ -118,42 +118,30 @@ def soft_corner_mark(base: Image.Image, emblem: Image.Image) -> Image.Image:
 
 
 def end_logo_full(base: Image.Image) -> Image.Image:
-    """Final frame only: full lockup (completed right aperture), fully opaque and clear."""
-    # Prefer aperture-complete lockup (right-side gray blades filled)
-    complete = BRAND / "lockup_aperture_complete.png"
-    lockup_path = complete if complete.exists() else BRAND / "ORIGINAL_lockup_exact.png"
+    """Final frame only: full original lockup, fully opaque and clear."""
+    lockup_path = BRAND / "ORIGINAL_lockup_exact.png"
     if lockup_path.exists():
         logo = Image.open(lockup_path).convert("RGBA")
     else:
         logo = Image.open(BRAND / "emblem_original_circle.png").convert("RGBA")
 
+    # Remove black/near-black background completely (no square plate)
     arr = np.array(logo.convert("RGBA")).astype(np.float32)
     rgb = arr[:, :, :3]
-    src_a = arr[:, :, 3]
     lum = rgb.mean(axis=2)
-    sat = rgb.max(axis=2) - rgb.min(axis=2)
-    r_ch, g_ch, b_ch = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
-    # Preserve charcoal aperture blades — old soft-key ate dark gray on the right
-    is_gray = (lum > 22) & (lum < 160) & (sat < 48)
-    is_red = (r_ch > 100) & (r_ch > g_ch * 1.3) & (r_ch > b_ch * 1.3)
-    is_white = (lum > 175) & (sat < 55)
-    if float(src_a.mean()) > 5:
-        # Already keyed (complete PNG): keep alpha, force logo content opaque
-        alpha = src_a.copy()
-        alpha = np.where(is_gray | is_red | is_white, 255, alpha)
-        alpha = np.where((lum < 10) & ~(is_gray | is_red | is_white), 0, alpha)
-    else:
-        alpha = np.clip((lum - 10) / 18.0, 0, 1) * 255
-        alpha = np.where(is_gray | is_red | is_white, 255, alpha)
-        alpha = np.where(lum < 10, 0, alpha)
-    # Lift gray slightly so blades read on dark end-card
-    rgb = rgb.copy()
-    rgb[is_gray] = np.clip(rgb[is_gray] * 1.12 + 6, 0, 255)
+    # Soft key: dark bg transparent; keep red/white logo pixels fully opaque
+    # Threshold higher so charcoal plate around lockup disappears
+    alpha = np.clip((lum - 18) / 28.0, 0, 1) * 255
+    # Force strong opacity on clearly non-black pixels
+    alpha = np.where(lum > 40, np.maximum(alpha, 245), alpha)
+    alpha = np.where(lum < 18, 0, alpha)
     logo = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+    # Crop to content bbox so no empty dark rectangle remains
     bbox = logo.getbbox()
     if bbox:
         logo = logo.crop(bbox)
 
+    # Fully clear lockup — sized to leave room for contact below
     lw = int(W * 0.58)
     lh = int(lw * logo.height / logo.width)
     logo = logo.resize((lw, lh), Image.Resampling.LANCZOS)
@@ -161,6 +149,7 @@ def end_logo_full(base: Image.Image) -> Image.Image:
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     lx = (W - lw) // 2
     ly = 320
+    # No black square frame — logo only on transparent overlay
     layer.paste(logo, (lx, ly), logo)
     return Image.alpha_composite(base, layer)
 
