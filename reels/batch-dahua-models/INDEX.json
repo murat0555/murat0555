@@ -1,0 +1,22 @@
+{
+  "batch": "dahua-guncel-modeller",
+  "topic": "Dahua güncel modeller — WizSense / WizColor / WizMind / NVR",
+  "duration_sec": 30,
+  "resolution": "1080x1920",
+  "fps": 30,
+  "palette": ["red", "black", "anthracite"],
+  "video": "sahin-reels-dahua-guncel-modeller.mp4",
+  "scenes": [
+    {"title": "Dahua güncel modeller", "series": "2026 lineup"},
+    {"title": "WizSense", "feature": "SMD+ insan/araç"},
+    {"title": "WizColor", "feature": "gece renkli"},
+    {"title": "WizMind 5", "feature": "AcuPick çevre AI"},
+    {"title": "NVR kayıt", "feature": "H.265+ mobil"},
+    {"title": "ŞAHİN BİLİŞİM", "feature": "CTA"}
+  ],
+  "contact": {
+    "phone": "0542 400 95 25",
+    "web": "sahinbilisim.net",
+    "region": "Darıca / Kocaeli"
+  }
+}
