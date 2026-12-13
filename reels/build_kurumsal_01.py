@@ -19,10 +19,14 @@ REPO = ROOT / "batch-site-daily"
 OUT = Path("/opt/cursor/artifacts/sahin-bilisim-reels/batch-site-daily")
 
 W, H = 1080, 1920
+# Şahin Bilişim brand palette: kırmızı / siyah / antrasit
 WHITE = (245, 247, 250)
-BLUE = (90, 170, 255)
-TEAL = (46, 196, 182)
-MUTED = (190, 200, 210)
+RED = (210, 22, 32)          # logo aperture red
+RED_SOFT = (190, 55, 60)
+BLACK = (6, 6, 8)
+ANTHRACITE = (42, 42, 44)    # logo outer charcoal
+ANTHRACITE_LIGHT = (120, 120, 122)
+MUTED = (180, 180, 182)
 
 FONT_SANS = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
 FONT_SANS_B = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
@@ -123,17 +127,45 @@ def end_logo_full(base: Image.Image) -> Image.Image:
     return Image.alpha_composite(base, layer)
 
 
+def brand_grade(im: Image.Image) -> Image.Image:
+    """Push scene toward black/anthracite; shift cool blue casts toward brand red."""
+    arr = np.array(im.convert("RGB")).astype(np.float32)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    # Cool blue dominance → pull toward anthracite + slight red
+    cool = np.clip((b - r) / 80.0, 0, 1)
+    r = r + cool * 28
+    g = g - cool * 10
+    b = b - cool * 42
+    arr = np.stack([r, g, b], axis=2)
+    # Slight desat + darken into anthracite range
+    lum = arr.mean(axis=2, keepdims=True)
+    arr = lum * 0.28 + arr * 0.72
+    arr = arr * 0.88
+    arr = np.clip(arr, 0, 255).astype(np.uint8)
+    out = Image.fromarray(arr, "RGB")
+    # Soft red vignette glow at edges (brand accent, subtle)
+    veil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(veil)
+    for y in range(H):
+        edge = min(y, H - 1 - y) / (H / 2)
+        a = int(28 * (1 - edge) ** 1.4)
+        vd.line([(0, y), (W, y)], fill=(0, 0, 0, a))
+    out = Image.alpha_composite(out.convert("RGBA"), veil)
+    return out
+
+
 def draw_lower_band(base: Image.Image, title: str, sub: str) -> Image.Image:
-    """Ertek-style navy translucent lower third + bold title + blue subtitle."""
+    """Lower third: anthracite/black band + white title + brand red subtitle."""
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
     band_top, band_bot = 1380, 1680
     for y in range(band_top, band_bot):
         t = (y - band_top) / (band_bot - band_top)
-        a = int(175 + 40 * t)
-        d.line([(0, y), (W, y)], fill=(8, 18, 40, a))
-    # thin blue accent line above band
-    d.rectangle([80, band_top - 4, W - 80, band_top], fill=(*BLUE, 220))
+        a = int(190 + 35 * t)
+        # anthracite → black
+        d.line([(0, y), (W, y)], fill=(18 + int(8 * (1 - t)), 18, 18, a))
+    # thin brand-red accent line above band
+    d.rectangle([80, band_top - 4, W - 80, band_top], fill=(*RED, 235))
     base = Image.alpha_composite(base, overlay)
     d = ImageDraw.Draw(base, "RGBA")
     title_font = fnt("sansb", 48)
@@ -142,24 +174,23 @@ def draw_lower_band(base: Image.Image, title: str, sub: str) -> Image.Image:
     tw, th = bb[2] - bb[0], bb[3] - bb[1]
     x = (W - tw) // 2
     y = band_top + 55
-    d.text((x + 2, y + 2), title, font=title_font, fill=(0, 0, 0, 180))
+    d.text((x + 2, y + 2), title, font=title_font, fill=(0, 0, 0, 200))
     d.text((x, y), title, font=title_font, fill=WHITE)
     bb2 = d.textbbox((0, 0), sub, font=sub_font)
     tw2 = bb2[2] - bb2[0]
-    d.text(((W - tw2) // 2, y + th + 22), sub, font=sub_font, fill=BLUE)
+    d.text(((W - tw2) // 2, y + th + 22), sub, font=sub_font, fill=RED_SOFT)
     return base
 
 
 def draw_contact(base: Image.Image) -> Image.Image:
     d = ImageDraw.Draw(base, "RGBA")
     y = 1080
-    # teal accent
     aw = 140
-    d.rounded_rectangle([(W - aw) // 2, y, (W + aw) // 2, y + 5], radius=2, fill=TEAL)
+    d.rounded_rectangle([(W - aw) // 2, y, (W + aw) // 2, y + 5], radius=2, fill=RED)
     y += 28
     for text, font, fill in [
-        ("Darıca · Gebze · Kocaeli", fnt("sans", 30), MUTED),
-        ("Ücretsiz keşif · 2 yıl garanti", fnt("sansb", 28), TEAL),
+        ("Darıca · Gebze · Kocaeli", fnt("sans", 30), ANTHRACITE_LIGHT),
+        ("Ücretsiz keşif · 2 yıl garanti", fnt("sansb", 28), RED_SOFT),
         ("0542 400 95 25", fnt("sansb", 36), WHITE),
         ("sahinbilisim.net", fnt("sans", 28), MUTED),
     ]:
@@ -185,7 +216,7 @@ def draw_contact(base: Image.Image) -> Image.Image:
     d.rounded_rectangle(
         [cx - tw // 2 - pad_x, top, cx + tw // 2 + pad_x, bot],
         radius=10,
-        outline=TEAL,
+        outline=RED,
         width=3,
     )
     d.text((cx - tw // 2, y), cta, font=font, fill=WHITE)
@@ -193,13 +224,13 @@ def draw_contact(base: Image.Image) -> Image.Image:
 
 
 def compose(scene, emblem) -> Image.Image:
-    bg = ImageEnhance.Brightness(load_bg(scene["file"])).enhance(0.92).convert("RGBA")
+    bg = brand_grade(load_bg(scene["file"]))
     if scene["layout"] == "end":
         veil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         vd = ImageDraw.Draw(veil)
         for y in range(H):
-            a = int(170 + 50 * (y / H))
-            vd.line([(0, y), (W, y)], fill=(4, 10, 22, min(225, a)))
+            a = int(175 + 50 * (y / H))
+            vd.line([(0, y), (W, y)], fill=(*BLACK, min(230, a)))
         base = Image.alpha_composite(bg, veil)
         base = end_logo_full(base)
         return draw_contact(base).convert("RGB")
