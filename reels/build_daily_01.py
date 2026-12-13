@@ -145,13 +145,7 @@ def end_logo_full(base: Image.Image) -> Image.Image:
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     lx = (W - lw) // 2
     ly = 320
-    d = ImageDraw.Draw(layer, "RGBA")
-    pad = 24
-    d.rounded_rectangle(
-        [lx - pad, ly - pad, lx + lw + pad, ly + lh + pad],
-        radius=16,
-        fill=(4, 8, 14, 210),
-    )
+    # No black square frame — logo only on transparent overlay
     layer.paste(logo, (lx, ly), logo)
     return Image.alpha_composite(base, layer)
 
