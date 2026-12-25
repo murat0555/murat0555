@@ -42,31 +42,31 @@ SCENES = [
         "sub": "KABLOSUZ MERKEZ PANEL",
         "layout": "band",
         "motion": "in",
-        "zend": 1.12,
+        "zend": 1.08,
         "dur": 4.2,
     },
     {
         "file": "ajax-02-dis-siren.jpg",
-        "title": "DIŞ SİREN",
-        "sub": "YÜKSEK SES · STROB",
+        "title": "STREETSIREN",
+        "sub": "DIŞ SİREN · STROB",
         "layout": "band",
         "motion": "up",
-        "zend": 1.1,
+        "zend": 1.08,
         "dur": 4.2,
     },
     {
         "file": "ajax-03-ic-siren.jpg",
-        "title": "İÇ SİREN",
-        "sub": "EVİ / İŞYERİNİ UYARIR",
+        "title": "HOMESIREN",
+        "sub": "İÇ SİREN · ANINDA UYARI",
         "layout": "band",
         "motion": "right",
-        "zend": 1.1,
+        "zend": 1.08,
         "dur": 4.2,
     },
     {
         "file": "ajax-04-dedektor.jpg",
-        "title": "HAREKET DEDEKTÖRÜ",
-        "sub": "PIR · ANINDA ALGILAR",
+        "title": "MOTIONPROTECT",
+        "sub": "HAREKET DEDEKTÖRÜ",
         "layout": "band",
         "motion": "left",
         "zend": 1.08,
@@ -74,8 +74,8 @@ SCENES = [
     },
     {
         "file": "ajax-05-manyetik.jpg",
-        "title": "MANYETİK + DARBE",
-        "sub": "KAPI · CAM · VİBRASYON",
+        "title": "DOORPROTECT PLUS",
+        "sub": "MANYETİK · DARBE",
         "layout": "band",
         "motion": "up",
         "zend": 1.08,
@@ -87,7 +87,7 @@ SCENES = [
         "sub": "GÜVENLİ HAYAT TEKNOLOJİLERİ",
         "layout": "end",
         "motion": "in",
-        "zend": 1.05,
+        "zend": 1.04,
         "dur": 11.25,
     },
 ]
@@ -142,22 +142,14 @@ def end_logo_full(base: Image.Image) -> Image.Image:
 
 
 def brand_grade(im: Image.Image) -> Image.Image:
-    arr = np.array(im.convert("RGB")).astype(np.float32)
-    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-    cool = np.clip((b - r) / 80.0, 0, 1)
-    r = r + cool * 28
-    g = g - cool * 10
-    b = b - cool * 42
-    arr = np.stack([r, g, b], axis=2)
-    lum = arr.mean(axis=2, keepdims=True)
-    arr = lum * 0.28 + arr * 0.72
-    arr = np.clip(arr * 0.9, 0, 255).astype(np.uint8)
-    out = Image.fromarray(arr, "RGB")
+    """Light grade only — keep official Ajax product colors/shape intact."""
+    out = im.convert("RGB")
     veil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     vd = ImageDraw.Draw(veil)
+    # Soft vignette; no hue shift that would alter Ajax whites/blacks
     for y in range(H):
         edge = min(y, H - 1 - y) / (H / 2)
-        a = int(30 * (1 - edge) ** 1.4)
+        a = int(18 * (1 - edge) ** 1.6)
         vd.line([(0, y), (W, y)], fill=(0, 0, 0, a))
     return Image.alpha_composite(out.convert("RGBA"), veil)
 
@@ -297,16 +289,16 @@ def assemble(clips, durs, out_mp4, fade=0.45):
 
 CAPTION = """Ajax kablosuz alarm neden önemli? 🚨
 
-Kablo yok, hızlı kurulum — hub, siren ve dedektörlerle ev/işyeri 7/24 korumada.
+Kablo yok, hızlı kurulum — Hub, StreetSiren, HomeSiren ve dedektörlerle 7/24 koruma.
 
 ŞAHİN BİLİŞİM — Ajax Kablosuz Alarm Sistemleri
 Darıca · Gebze · Kocaeli
 
-✅ Hub / merkez panel
-✅ Harici dış siren · strob
-✅ Dahili iç siren
-✅ Hareket dedektörü (PIR)
-✅ Manyetik kontak · darbe dedektörü
+✅ Ajax Hub — kablosuz merkez panel
+✅ StreetSiren — dış siren · strob
+✅ HomeSiren — iç siren
+✅ MotionProtect — hareket dedektörü
+✅ DoorProtect Plus — manyetik kontak · darbe
 ✅ Telefondan kur / çöz / bildirim
 ✅ Ücretsiz keşif · yazılı teklif · 2 yıl garanti
 
@@ -320,8 +312,8 @@ Yorumlara “AJAX” yazın 👇
 
 DM’den “KEŞİF” yazın — aynı gün dönüş 📩
 
-#ŞahinBilişim #GüvenliHayatTeknolojileri #AjaxAlarm #KablosuzAlarm #AlarmSistemi
-#HubPanel #DışSiren #İçSiren #HareketDedektörü #ManyetikKontak #DarbeDedektörü
+#ŞahinBilişim #GüvenliHayatTeknolojileri #AjaxSystems #AjaxAlarm #KablosuzAlarm
+#AjaxHub #StreetSiren #HomeSiren #MotionProtect #DoorProtectPlus
 #Darıca #Gebze #Kocaeli #Çayırova #Dilovası #İzmit #Tuzla #Pendik
 #EvGüvenliği #İşyeriGüvenliği #VillaGüvenliği #ÜcretsizKeşif #2YılGaranti
 #Yerelİşletme #DM #TeklifAl #Keşfet #Reels
