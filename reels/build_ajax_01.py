@@ -142,14 +142,23 @@ def end_logo_full(base: Image.Image) -> Image.Image:
 
 
 def brand_grade(im: Image.Image) -> Image.Image:
-    """Light grade only — keep official Ajax product colors/shape intact."""
-    out = im.convert("RGB")
+    """Anthracite grade for lifestyle install scenes; preserve Ajax product look."""
+    arr = np.array(im.convert("RGB")).astype(np.float32)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    cool = np.clip((b - r) / 90.0, 0, 1)
+    r = r + cool * 18
+    g = g - cool * 6
+    b = b - cool * 28
+    arr = np.stack([r, g, b], axis=2)
+    lum = arr.mean(axis=2, keepdims=True)
+    arr = lum * 0.18 + arr * 0.82
+    arr = np.clip(arr * 0.93, 0, 255).astype(np.uint8)
+    out = Image.fromarray(arr, "RGB")
     veil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     vd = ImageDraw.Draw(veil)
-    # Soft vignette; no hue shift that would alter Ajax whites/blacks
     for y in range(H):
         edge = min(y, H - 1 - y) / (H / 2)
-        a = int(18 * (1 - edge) ** 1.6)
+        a = int(26 * (1 - edge) ** 1.4)
         vd.line([(0, y), (W, y)], fill=(0, 0, 0, a))
     return Image.alpha_composite(out.convert("RGBA"), veil)
 

@@ -1,10 +1,10 @@
-Official Ajax Systems product images (ajax.systems CDN)
-Used for Şahin Bilişim reseller marketing Reels.
+Ajax Systems official product designs placed in realistic install scenes
+for Şahin Bilişim reseller marketing Reels.
 
-ajax-01-hub.jpg          <- Hub / hub_rex_xl
-ajax-02-dis-siren.jpg    <- StreetSiren / ss_j_xl
-ajax-03-ic-siren.jpg     <- HomeSiren / hs_e2feaaa9e8
-ajax-04-dedektor.jpg     <- MotionProtect / mp_xl
-ajax-05-manyetik.jpg     <- DoorProtect Plus / dp_p_j_xl
+ajax-01-hub.jpg          Hub on living-room table
+ajax-02-dis-siren.jpg    StreetSiren on exterior wall
+ajax-03-ic-siren.jpg     HomeSiren on interior wall
+ajax-04-dedektor.jpg     MotionProtect in hallway
+ajax-05-manyetik.jpg     DoorProtect Plus on door frame
 
-Source: https://ajax.systems/products/
+Product identity from ajax.systems; scenes composed for Reels.
